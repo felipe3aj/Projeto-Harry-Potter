@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Casas de Hogwarts</title>
+  <style>
+    body { font-family: Georgia, serif; text-align: center; background: #1a1a2e; color: #eaeaea; padding: 20px; }
+    .botoes button { padding: 10px 20px; margin: 5px; font-size: 16px; border: none; border-radius: 5px; cursor: pointer; color: white; font-weight: bold; }
+    .gryffindor { background: #740001; }
+    .slytherin { background: #1a472a; }
+    .ravenclaw { background: #0e1a40; }
+    .hufflepuff { background: #ecb939; color: black !important; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; max-width: 900px; margin: 30px auto; }
+    .card { background: #16213e; padding: 15px; border-radius: 10px; }
+    .card img { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Personagens por Casa de Hogwarts</h1>
+  <div class="botoes">
+    <button class="gryffindor" onclick="filtrarCasa('gryffindor')">Grifinória</button>
+    <button class="slytherin" onclick="filtrarCasa('slytherin')">Sonserina</button>
+    <button class="ravenclaw" onclick="filtrarCasa('ravenclaw')">Corvinal</button>
+    <button class="hufflepuff" onclick="filtrarCasa('hufflepuff')">Lufa-Lufa</button>
+  </div>
+
+  <div class="grid" id="listaPersonagens">
+    <p>Selecione uma casa acima para listar os bruxos!</p>
+  </div>
+
+  <script>
+    async function filtrarCasa(casa) {
+      const lista = document.getElementById('listaPersonagens');
+      lista.innerHTML = '<p>Buscando bruxos...</p>';
+
+      // CHAMADA DA API
+      const resposta = await fetch(`https://hp-api.onrender.com/api/characters/house/${casa}`);
+      const personagens = await resposta.json();
+
+      // Filtra apenas personagens que possuem foto cadastrada na API
+      const comFoto = personagens.filter(p => p.image !== "");
+
+      lista.innerHTML = comFoto.map(p => `
+        <div class="card">
+          <img src="p.image"alt="{p.name}">
+          <h3>${p.name}</h3>
+          <p>Ator: ${p.actor || 'Desconhecido'}</p>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
